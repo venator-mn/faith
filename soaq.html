@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOAQ — A Bible Journaling Method</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Serif+4:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment:     #f5f0e8;
+    --parchment-mid: #ede6d6;
+    --parchment-dark:#d9cebc;
+    --ink:           #1e1a14;
+    --ink-mid:       #3d3428;
+    --ink-light:     #6b5e4a;
+    --ink-faint:     #9e8e78;
+
+    --s-bg:   #2b3d2e;
+    --s-mid:  #3d5440;
+    --s-text: #c8dbc9;
+    --s-pale: #e8f0e8;
+
+    --o-bg:   #4a2020;
+    --o-mid:  #6b3030;
+    --o-text: #e8c8c8;
+    --o-pale: #f5e8e8;
+
+    --a-bg:   #3b2e18;
+    --a-mid:  #5a4522;
+    --a-text: #e8d8b0;
+    --a-pale: #f5efd8;
+
+    --q-bg:   #1e2d40;
+    --q-mid:  #2c4160;
+    --q-text: #b8cfe0;
+    --q-pale: #e0eaf5;
+
+    --rule: #c8b89a;
+    --nav-h: 60px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--parchment);
+    color: var(--ink);
+    font-family: 'Lato', sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    border-bottom: 2px solid var(--s-bg);
+  }
+
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--parchment);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+
+  .nav-brand span {
+    color: var(--a-text);
+    font-style: italic;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--parchment); }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    padding: 7rem 2rem 6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 28px,
+        rgba(255,255,255,0.025) 28px,
+        rgba(255,255,255,0.025) 29px
+      );
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4.5rem, 14vw, 9rem);
+    font-weight: 700;
+    color: var(--parchment);
+    letter-spacing: 0.12em;
+    line-height: 1;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--ink-faint);
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-tagline {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--a-text);
+  }
+
+  .hero-tagline span {
+    color: var(--ink-faint);
+    margin: 0 0.8rem;
+    font-weight: 300;
+  }
+
+  /* ── CONTENT WRAPPER ── */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── SECTION BASE ── */
+  .page-section {
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--parchment-dark);
+  }
+
+  .page-section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink-mid);
+    margin: 2.5rem 0 0.6rem;
+  }
+
+  p {
+    color: var(--ink-light);
+    margin-bottom: 1.1rem;
+    font-weight: 300;
+  }
+
+  /* ── RULE ── */
+  .ornamental-rule {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .ornamental-rule::before,
+  .ornamental-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .ornamental-rule span {
+    color: var(--rule);
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+  }
+
+  /* ── HEADER FORMAT BOX ── */
+  .header-format {
+    background: var(--parchment-mid);
+    border: 1px solid var(--parchment-dark);
+    border-left: 4px solid var(--ink-mid);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    border-radius: 2px;
+  }
+
+  .header-format .format-line {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .header-format .format-example {
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+    margin-top: 0.5rem;
+  }
+
+  .header-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--parchment-dark);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 2rem 0;
+  }
+
+  .header-col {
+    background: var(--parchment-mid);
+    padding: 1rem 1.25rem;
+  }
+
+  .header-col .col-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.35rem;
+  }
+
+  .header-col .col-val {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    color: var(--ink-mid);
+    font-style: italic;
+  }
+
+  /* ── SOAQ CARDS ── */
+  .soaq-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin: 2.5rem 0;
+  }
+
+  .soaq-card {
+    border-radius: 4px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+  }
+
+  .card-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .card-body {
+    padding: 1.6rem 1.8rem;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .card-desc {
+    font-size: 0.88rem;
+    font-style: italic;
+    margin-bottom: 1rem;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+  }
+
+  .card-prompts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .card-prompts li {
+    font-size: 0.85rem;
+    font-weight: 400;
+    padding-left: 1.1rem;
+    position: relative;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .card-prompts li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    font-weight: 300;
+  }
+
+  /* Card color schemes */
+  .card-s .card-letter { background: var(--s-bg); color: var(--s-text); }
+  .card-s .card-body   { background: var(--s-pale); }
+  .card-s .card-name   { color: var(--s-bg); }
+  .card-s .card-desc   { color: #4a6b4c; }
+  .card-s .card-prompts li { color: #3d5440; }
+  .card-s .card-prompts li::before { color: #7a9e7c; }
+
+  .card-o .card-letter { background: var(--o-bg); color: var(--o-text); }
+  .card-o .card-body   { background: var(--o-pale); }
+  .card-o .card-name   { color: var(--o-bg); }
+  .card-o .card-desc   { color: #6b3838; }
+  .card-o .card-prompts li { color: #5a3030; }
+  .card-o .card-prompts li::before { color: #9e6060; }
+
+  .card-a .card-letter { background: var(--a-bg); color: var(--a-text); }
+  .card-a .card-body   { background: var(--a-pale); }
+  .card-a .card-name   { color: var(--a-bg); }
+  .card-a .card-desc   { color: #6b5020; }
+  .card-a .card-prompts li { color: #5a4020; }
+  .card-a .card-prompts li::before { color: #9e7840; }
+
+  .card-q .card-letter { background: var(--q-bg); color: var(--q-text); }
+  .card-q .card-body   { background: var(--q-pale); }
+  .card-q .card-name   { color: var(--q-bg); }
+  .card-q .card-desc   { color: #2c4a6b; }
+  .card-q .card-prompts li { color: #1e3a5a; }
+  .card-q .card-prompts li::before { color: #5080a8; }
+
+  /* ── TIPS ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .tip-card {
+    background: var(--parchment-mid);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    padding: 1.5rem;
+  }
+
+  .tip-card h3 {
+    font-size: 1rem;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .tip-card p {
+    font-size: 0.88rem;
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  /* ── EXAMPLE ENTRY ── */
+  .example-entry {
+    background: white;
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 2rem 0;
+    box-shadow: 0 2px 12px rgba(30,26,20,0.07);
+  }
+
+  .entry-header {
+    background: var(--ink);
+    padding: 1rem 1.6rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .entry-ref {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--parchment);
+  }
+
+  .entry-sep {
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+  }
+
+  .entry-date {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    font-family: 'Lato', sans-serif;
+  }
+
+  .entry-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--a-text);
+    font-size: 1rem;
+    margin-left: auto;
+  }
+
+  .entry-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    border-bottom: 1px solid #f0ece4;
+  }
+
+  .entry-row:last-child { border-bottom: none; }
+
+  .entry-tag {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.1rem 0.5rem 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .entry-row.row-s .entry-tag { color: var(--s-bg); background: #f0f5f0; }
+  .entry-row.row-o .entry-tag { color: var(--o-bg); background: #f5f0f0; }
+  .entry-row.row-a .entry-tag { color: var(--a-bg); background: #f5f2ea; }
+  .entry-row.row-q .entry-tag { color: var(--q-bg); background: #f0f2f8; }
+
+  .entry-text {
+    padding: 1.1rem 1.4rem;
+    font-size: 0.88rem;
+    color: var(--ink-light);
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .entry-text em {
+    font-style: italic;
+    color: var(--ink-mid);
+  }
+
+  /* ── QUICK REF ── */
+  .quick-ref {
+    background: var(--ink);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 2rem 0;
+  }
+
+  .quick-ref-title {
+    padding: 1rem 1.5rem 0.8rem;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .quick-ref-row {
+    display: grid;
+    grid-template-columns: 44px 160px 1fr;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    align-items: center;
+  }
+
+  .quick-ref-row:last-child { border-bottom: none; }
+
+  .qr-letter {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding: 1rem 0;
+  }
+
+  .qr-name {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--parchment-mid);
+    padding: 1rem 0.5rem;
+  }
+
+  .qr-q {
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--ink-faint);
+    padding: 1rem 1.2rem 1rem 0.5rem;
+    border-left: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .row-qs .qr-letter { color: var(--s-text); }
+  .row-qo .qr-letter { color: var(--o-text); }
+  .row-qa .qr-letter { color: var(--a-text); }
+  .row-qq .qr-letter { color: var(--q-text); }
+
+  .quick-ref-footer {
+    padding: 0.9rem 1.5rem;
+    background: rgba(255,255,255,0.03);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-family: 'Lato', sans-serif;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--a-mid);
+    background: var(--a-pale);
+    padding: 1.1rem 1.5rem;
+    margin: 2rem 0;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .callout p {
+    color: #4a3818;
+    margin: 0;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink-mid);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  footer p {
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+    margin: 0;
+  }
+
+  footer .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--parchment-mid);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .header-cols { grid-template-columns: 1fr; }
+    .soaq-card { grid-template-columns: 60px 1fr; }
+    .card-letter { font-size: 2rem; }
+    .quick-ref-row { grid-template-columns: 40px 120px 1fr; }
+    .entry-title { display: none; }
+  }
+
+  /* ── FADE IN ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in:nth-child(2) { animation-delay: 0.1s; }
+  .fade-in:nth-child(3) { animation-delay: 0.2s; }
+  .fade-in:nth-child(4) { animation-delay: 0.3s; }
+  .fade-in:nth-child(5) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#top">SOAQ <span>Method</span></a>
+  <ul class="nav-links">
+    <li><a href="#what-is">What is SOAQ</a></li>
+    <li><a href="#method">The Method</a></li>
+    <li><a href="#practice">In Practice</a></li>
+    <li><a href="#example">Example</a></li>
+    <li><a href="#reference">Quick Ref</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <p class="hero-eyebrow fade-in">A Bible Journaling Framework</p>
+  <h1 class="hero-title fade-in">SOAQ</h1>
+  <p class="hero-subtitle fade-in">Soak in the Word — chapter by chapter</p>
+  <p class="hero-tagline fade-in">
+    Scripture <span>·</span> Observation <span>·</span> Application <span>·</span> Questions
+  </p>
+</header>
+
+<!-- WHAT IS SOAQ -->
+<section class="page-section" id="what-is">
+  <div class="content">
+    <p class="section-label">Overview</p>
+    <h2>What is SOAQ?</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+    <p>SOAQ is a simple, repeatable framework for journaling through the Bible chapter by chapter. The name is intentional — the goal is to <em>soak</em> in the text, not rush through it. Each letter represents a distinct mode of engagement with what you have read.</p>
+    <p>SOAQ is designed for physical journaling. There is no form to fill out. The four letters become internalized after a handful of entries, and from that point you simply write — using the letters as mental anchors rather than rigid sections.</p>
+
+    <div class="callout">
+      <p>"The four letters become internalized quickly. Within a week of consistent use, you will reach for them without thinking — the way a musician reaches for a key signature."</p>
+    </div>
+  </div>
+</section>
+
+<!-- STARTING AN ENTRY -->
+<section class="page-section" id="method">
+  <div class="content">
+    <p class="section-label">Before You Begin</p>
+    <h2>Starting Each Entry</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+    <p>Before you write anything, jot a simple three-part header at the top of the page. This takes ten seconds and gives every entry a consistent identity you can scan later.</p>
+
+    <div class="header-cols">
+      <div class="header-col">
+        <p class="col-label">Book &amp; Chapter</p>
+        <p class="col-val">e.g. Gen 3</p>
+      </div>
+      <div class="header-col">
+        <p class="col-label">Date</p>
+        <p class="col-val">e.g. Apr 2, 2026</p>
+      </div>
+      <div class="header-col">
+        <p class="col-label">One-phrase title</p>
+        <p class="col-val">e.g. The Fall</p>
+      </div>
+    </div>
+
+    <p>The one-phrase title is your own summary of the chapter in plain words. It forces you to identify what the chapter is <em>actually about</em> before you begin writing — a discipline in itself.</p>
+
+    <!-- SOAQ CARDS -->
+    <h2 style="margin-top: 3.5rem;">The Four Elements</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+
+    <div class="soaq-cards">
+
+      <div class="soaq-card card-s">
+        <div class="card-letter">S</div>
+        <div class="card-body">
+          <p class="card-name">Scripture</p>
+          <p class="card-desc">Write out the key verse or short passage that anchors the chapter for you.</p>
+          <ul class="card-prompts">
+            <li>Choose one to three verses that best capture the heart of the chapter</li>
+            <li>Write them out by hand — the act of transcription is itself formative</li>
+            <li>Include the reference (book, chapter, verse) and your translation</li>
+            <li>For narrative chapters, a brief quote or paraphrase is fine</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="soaq-card card-o">
+        <div class="card-letter">O</div>
+        <div class="card-body">
+          <p class="card-name">Observation</p>
+          <p class="card-desc">What does the text actually say? Plain reading only — no interpretation yet.</p>
+          <ul class="card-prompts">
+            <li>Who are the people involved? What happens, and in what order?</li>
+            <li>What is the setting, tone, or structure of the passage?</li>
+            <li>What words, phrases, or details stand out as significant?</li>
+            <li>For genealogy or law chapters: list key names, lineages, or commands</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="soaq-card card-a">
+        <div class="card-letter">A</div>
+        <div class="card-body">
+          <p class="card-name">Application</p>
+          <p class="card-desc">What does this mean, and what do you do with it? Interpretation and personal response together.</p>
+          <ul class="card-prompts">
+            <li>What is the central message or theme of this chapter?</li>
+            <li>What does this reveal about God's character, his promises, or his purposes?</li>
+            <li>Where does this text meet your life right now — conviction, encouragement, challenge?</li>
+            <li>Is there a sin to confess, a promise to trust, or a command to obey?</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="soaq-card card-q">
+        <div class="card-letter">Q</div>
+        <div class="card-body">
+          <p class="card-name">Questions</p>
+          <p class="card-desc">Capture what you do not yet understand. These are the seeds of deeper study.</p>
+          <ul class="card-prompts">
+            <li>What confused, surprised, or unsettled you in this chapter?</li>
+            <li>What word, name, or concept deserves further research?</li>
+            <li>What tension does this create with other passages you know?</li>
+            <li>Note the reference so you can return to it with a concordance or commentary</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- IN PRACTICE -->
+<section class="page-section" id="practice">
+  <div class="content">
+    <p class="section-label">Guidance</p>
+    <h2>How to Use It in Practice</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <h3>Write freely — tag as you go</h3>
+        <p>You do not need to write in four separate blocks. Many entries will flow naturally as continuous prose. Jot the letter S, O, A, or Q in the margin next to the relevant paragraph as you write.</p>
+      </div>
+      <div class="tip-card">
+        <h3>Observation before interpretation</h3>
+        <p>Resist the urge to interpret while still recording. Let the text speak on its own terms first. Your Application section deepens considerably when built on careful Observation.</p>
+      </div>
+      <div class="tip-card">
+        <h3>Questions are not failures</h3>
+        <p>A rich Q section is a sign of serious reading. Honest questions kept over time become a personal theology journal — a record of where God has taught you and where you are still waiting for light.</p>
+      </div>
+      <div class="tip-card">
+        <h3>Prayer is assumed</h3>
+        <p>SOAQ does not include a formal prayer section because prayer is not a step — it is the posture of the whole exercise. Let it arise naturally from what you have written.</p>
+      </div>
+      <div class="tip-card">
+        <h3>Catalog notes in the back</h3>
+        <p>Genealogies, place names, census figures, and legal codes belong in a dedicated section at the back of your journal — not inside SOAQ entries, where they interrupt the flow of reflection.</p>
+      </div>
+      <div class="tip-card">
+        <h3>One phrase title matters</h3>
+        <p>Writing a chapter title before you begin forces distillation. Over months of entries you will have a personally-authored outline of the entire Bible in your own words.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLE ENTRY -->
+<section class="page-section" id="example">
+  <div class="content">
+    <p class="section-label">Illustration</p>
+    <h2>Sample Entry — Genesis 3</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+    <p>The following illustrates what a completed SOAQ entry might look like in practice.</p>
+
+    <div class="example-entry">
+      <div class="entry-header">
+        <span class="entry-ref">Gen 3</span>
+        <span class="entry-sep">|</span>
+        <span class="entry-date">Apr 2, 2026</span>
+        <span class="entry-sep">|</span>
+        <span class="entry-title">The Fall</span>
+      </div>
+      <div class="entry-row row-s">
+        <div class="entry-tag">S</div>
+        <div class="entry-text"><em>"You shall not eat of any tree in the garden…you will not surely die. For God knows that when you eat of it your eyes will be opened, and you will be like God."</em> — Gen 3:1–5 (LSB)</div>
+      </div>
+      <div class="entry-row row-o">
+        <div class="entry-tag">O</div>
+        <div class="entry-text">The serpent questions God's command, then contradicts it directly. Eve engages the dialogue rather than ending it. The fruit is described three ways — good for food, a delight to the eyes, desirable for wisdom — covering physical, aesthetic, and intellectual appeal. Adam is present but silent. God walks in the garden in the cool of the day; the hiding is the first evidence of shame. Curses are pronounced in reverse order: serpent, woman, man, ground.</div>
+      </div>
+      <div class="entry-row row-a">
+        <div class="entry-tag">A</div>
+        <div class="entry-text">Temptation rarely looks like temptation. The serpent doesn't deny God's existence — it reframes what God said and questions his motives. I am vulnerable to the same move: rationalizing what I want by subtly distorting what I know to be true. The triple appeal of the fruit (body, eye, pride) maps closely to what John calls the world in 1 John 2:16. The garments God makes in v.21 are the first sacrifice — an unexpected act of grace inside a passage of judgment.</div>
+      </div>
+      <div class="entry-row row-q">
+        <div class="entry-tag">Q</div>
+        <div class="entry-text">Why does God allow the serpent in the garden at all? What does it mean that their eyes "were opened" — was there something genuinely new they perceived, or only shame? Look up Ezek 28 and compare with the Eden narrative. How does the protevangelium (v.15) relate to the seed language in Galatians?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK REF -->
+<section class="page-section" id="reference">
+  <div class="content">
+    <p class="section-label">Quick Reference</p>
+    <h2>At a Glance</h2>
+    <div class="ornamental-rule"><span>✦ ✦ ✦</span></div>
+    <p>Bookmark or photograph this card. After a few weeks of consistent use, you won't need it.</p>
+
+    <div class="quick-ref">
+      <div class="quick-ref-title">SOAQ — The Core Questions</div>
+      <div class="quick-ref-row row-qs">
+        <div class="qr-letter">S</div>
+        <div class="qr-name">Scripture</div>
+        <div class="qr-q">What verse best captures this chapter? Write it out.</div>
+      </div>
+      <div class="quick-ref-row row-qo">
+        <div class="qr-letter">O</div>
+        <div class="qr-name">Observation</div>
+        <div class="qr-q">What does the text actually say? Plain reading only.</div>
+      </div>
+      <div class="quick-ref-row row-qa">
+        <div class="qr-letter">A</div>
+        <div class="qr-name">Application</div>
+        <div class="qr-q">What does it mean, and where does it meet my life?</div>
+      </div>
+      <div class="quick-ref-row row-qq">
+        <div class="qr-letter">Q</div>
+        <div class="qr-name">Questions</div>
+        <div class="qr-q">What do I not yet understand?</div>
+      </div>
+      <div class="quick-ref-footer">
+        <span>Header format — Book Ch &nbsp;|&nbsp; Date &nbsp;|&nbsp; One-phrase title</span>
+        <span>Use letters in the margin as you write — no rigid sections required</span>
+        <span>Genealogies, names, and catalog data → back of journal</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-brand">SOAQ</span>
+  <p>Scripture · Observation · Application · Questions</p>
+</footer>
+
+</body>
+</html>
